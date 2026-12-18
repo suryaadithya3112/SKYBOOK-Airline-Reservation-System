@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.airline.controller.LoginController"
+      prefWidth="1050" prefHeight="680" styleClass="login-screen-bg">
+
+    <!-- LEFT SPLIT HERO SECTION (Aviation & Brand Visuals) -->
+    <VBox styleClass="login-hero-pane" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT" prefWidth="480">
+        <!-- Top flexible spacer to center the content group -->
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- Vertically Centered Brand & Features Content Group -->
+        <VBox spacing="28" alignment="CENTER_LEFT">
+            <!-- Logo & Brand Identity -->
+            <VBox spacing="8">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label fx:id="heroPlaneIcon" text="✈" style="-fx-font-size: 34px; -fx-text-fill: #38bdf8;"/>
+                    <Label text="SKYBOOK" style="-fx-font-size: 32px; -fx-font-weight: 900; -fx-text-fill: #ffffff; -fx-letter-spacing: 1px;"/>
+                </HBox>
+                <Label text="Next-Generation Airline Reservation &amp; Operations Portal"
+                       style="-fx-font-size: 14px; -fx-text-fill: #93c5fd; -fx-font-weight: 500;"/>
+            </VBox>
+
+            <Separator style="-fx-opacity: 0.25;"/>
+
+            <!-- Key Feature Highlights -->
+            <VBox spacing="18">
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="✈" style="-fx-font-size: 18px; -fx-text-fill: #38bdf8;"/>
+                    <VBox spacing="2">
+                        <Label text="Modern Commercial Fleet" style="-fx-font-weight: bold; -fx-text-fill: #ffffff; -fx-font-size: 13px;"/>
+                        <Label text="Airbus A350, A320neo &amp; Boeing 787-9, 777-300ER" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+                    </VBox>
+                </HBox>
+
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="🌐" style="-fx-font-size: 18px; -fx-text-fill: #38bdf8;"/>
+                    <VBox spacing="2">
+                        <Label text="Official IATA Airport Routes" style="-fx-font-weight: bold; -fx-text-fill: #ffffff; -fx-font-size: 13px;"/>
+                        <Label text="Dynamic flight schedules with airport codes (DEL, BOM, HYD, LHR, JFK)" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+                    </VBox>
+                </HBox>
+
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="🎟" style="-fx-font-size: 18px; -fx-text-fill: #38bdf8;"/>
+                    <VBox spacing="2">
+                        <Label text="Exclusive Coupons &amp; Student Discounts" style="-fx-font-weight: bold; -fx-text-fill: #ffffff; -fx-font-size: 13px;"/>
+                        <Label text="Save up to ₹2,500 with promo codes WELCOME10, FLY500 &amp; STUDENT20" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+                    </VBox>
+                </HBox>
+
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="🛡" style="-fx-font-size: 18px; -fx-text-fill: #38bdf8;"/>
+                    <VBox spacing="2">
+                        <Label text="Guaranteed ACID Concurrency Control" style="-fx-font-weight: bold; -fx-text-fill: #ffffff; -fx-font-size: 13px;"/>
+                        <Label text="Zero overbooking, tiered cancellation refunds, and atomic rescheduling" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Bottom flexible spacer -->
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- Trust & Security Footer -->
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <Label text="🔒" style="-fx-font-size: 14px; -fx-text-fill: #34d399;"/>
+            <Label text="Enterprise Grade SHA-256 Hashing · MySQL 8.0 · Java 21 LTS"
+                   style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+        </HBox>
+    </VBox>
+
+    <!-- RIGHT FORM SECTION (Card with Sign In & Registration Tabs) -->
+    <VBox alignment="CENTER" HBox.hgrow="NEVER" prefWidth="540">
+        <padding>
+            <Insets top="28" right="36" bottom="28" left="36"/>
+        </padding>
+
+        <VBox styleClass="login-form-card" spacing="16">
+            <TabPane fx:id="authTabPane" tabClosingPolicy="UNAVAILABLE">
+
+                <!-- TAB 1: SIGN IN -->
+                <Tab text="   Sign In   ">
+                    <VBox spacing="14">
+                        <padding>
+                            <Insets top="16" right="4" bottom="8" left="4"/>
+                        </padding>
+
+                        <VBox spacing="3">
+                            <Label text="Welcome Back" style="-fx-font-size: 20px; -fx-font-weight: 800; -fx-text-fill: #0f172a;"/>
+                            <Label text="Sign in to search flights, manage bookings, and access boarding passes" style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Username or Email" styleClass="field-label"/>
+                            <TextField fx:id="loginUsernameField" promptText="Enter your username (e.g. admin or john_doe)"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Account Password" styleClass="field-label"/>
+                            <StackPane alignment="CENTER_RIGHT">
+                                <PasswordField fx:id="loginPasswordField" promptText="Enter your password"/>
+                                <TextField fx:id="loginPasswordVisibleField" promptText="Enter your password"/>
+                            </StackPane>
+                            <HBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding: 2 0 0 0;">
+                                <CheckBox fx:id="showPasswordCheckBox" text="Show password" onAction="#toggleShowPassword" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Hyperlink text="Forgot Password?" onAction="#handleForgotPassword" style="-fx-font-size: 11px; -fx-text-fill: #2563eb;"/>
+                            </HBox>
+                        </VBox>
+
+                        <Label fx:id="loginErrorLabel" textFill="#dc2626" wrapText="true" visible="false" style="-fx-font-size: 12px; -fx-font-weight: 600;"/>
+
+                        <Button fx:id="signInButton" text="Sign In to SKYBOOK ➔" onAction="#handleLogin"
+                                styleClass="btn-primary" maxWidth="Infinity" defaultButton="true"/>
+
+                        <!-- Demo Quick Login Buttons -->
+                        <Separator style="-fx-padding: 8 0 4 0;"/>
+                        <VBox spacing="6" alignment="CENTER">
+                            <Label text="QUICK ACCESS (DEMO PROFILES):" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #94a3b8;"/>
+                            <HBox spacing="12" alignment="CENTER">
+                                <Button text="⚡ Demo Admin" onAction="#fillDemoAdmin" styleClass="btn-secondary"
+                                        style="-fx-font-size: 11px; -fx-padding: 5 14; -fx-font-weight: bold;"/>
+                                <Button text="👤 Demo Customer" onAction="#fillDemoCustomer" styleClass="btn-secondary"
+                                        style="-fx-font-size: 11px; -fx-padding: 5 14; -fx-font-weight: bold;"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </Tab>
+
+                <!-- TAB 2: CREATE ACCOUNT -->
+                <Tab text="   Create Account   ">
+                    <VBox spacing="11">
+                        <padding>
+                            <Insets top="14" right="4" bottom="8" left="4"/>
+                        </padding>
+
+                        <VBox spacing="2">
+                            <Label text="Join SKYBOOK Club" style="-fx-font-size: 18px; -fx-font-weight: 800; -fx-text-fill: #0f172a;"/>
+                            <Label text="Register to receive promotional codes and instant E-Tickets" style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+                        </VBox>
+
+                        <VBox spacing="3">
+                            <Label text="Full Name" styleClass="field-label"/>
+                            <TextField fx:id="regFullNameField" promptText="e.g. Surya Adithya"/>
+                        </VBox>
+
+                        <HBox spacing="10">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="Username" styleClass="field-label"/>
+                                <TextField fx:id="regUsernameField" promptText="min. 3 characters"/>
+                            </VBox>
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="Phone Number" styleClass="field-label"/>
+                                <TextField fx:id="regPhoneField" promptText="e.g. 9876543210"/>
+                            </VBox>
+                        </HBox>
+
+                        <VBox spacing="3">
+                            <Label text="Email Address" styleClass="field-label"/>
+                            <TextField fx:id="regEmailField" promptText="e.g. surya@example.com"/>
+                        </VBox>
+
+                        <HBox spacing="10">
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="Password" styleClass="field-label"/>
+                                <StackPane alignment="CENTER_RIGHT">
+                                    <PasswordField fx:id="regPasswordField" promptText="min. 6 chars"/>
+                                    <TextField fx:id="regPasswordVisibleField" promptText="min. 6 chars"/>
+                                </StackPane>
+                            </VBox>
+                            <VBox spacing="3" HBox.hgrow="ALWAYS">
+                                <Label text="Confirm Password" styleClass="field-label"/>
+                                <PasswordField fx:id="regConfirmPasswordField" promptText="re-enter password"/>
+                            </VBox>
+                        </HBox>
+
+                        <CheckBox fx:id="showRegPasswordCheckBox" text="Show password" onAction="#toggleShowRegPassword"
+                                  style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+
+                        <Label fx:id="regErrorLabel" textFill="#dc2626" wrapText="true" visible="false" style="-fx-font-size: 12px;"/>
+
+                        <Button text="Register &amp; Create Account" onAction="#handleRegister"
+                                styleClass="btn-success" maxWidth="Infinity"/>
+                    </VBox>
+                </Tab>
+
+            </TabPane>
+        </VBox>
+    </VBox>
+</HBox>

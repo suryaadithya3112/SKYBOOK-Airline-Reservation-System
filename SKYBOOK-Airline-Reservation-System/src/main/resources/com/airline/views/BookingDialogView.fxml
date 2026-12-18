@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.airline.controller.BookingDialogController"
+      spacing="14" prefWidth="760" prefHeight="720" style="-fx-background-color: #f8fafc;">
+
+    <padding>
+        <Insets top="18" right="24" bottom="18" left="24"/>
+    </padding>
+
+    <!-- Dialog Header -->
+    <VBox spacing="6" styleClass="card">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="✈ SKYBOOK Flight Reservation Wizard" style="-fx-font-size: 18px; -fx-font-weight: 800; -fx-text-fill: #0f172a;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="flightNumberBadge" text="AI-101" styleClass="badge-scheduled" style="-fx-font-size: 13px;"/>
+            <Label fx:id="aircraftModelBadge" text="Airbus A350" styleClass="flight-card-model-pill"/>
+        </HBox>
+        <Separator style="-fx-padding: 2 0;"/>
+        <GridPane hgap="16" vgap="6">
+            <Label text="Operating Airline:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+            <Label fx:id="airlineLabel" text="Air India" style="-fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+            <Label text="Flight Route:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+            <Label fx:id="routeLabel" text="DEL -> LHR (Delhi to London)" style="-fx-font-weight: bold; -fx-text-fill: #1e40af;" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+            <Label text="Scheduled Departure:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+            <Label fx:id="departureLabel" text="10 Nov 2026, 02:30 AM" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+            <Label text="Base Fare per Seat:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+            <Label fx:id="unitPriceLabel" text="₹18,500.00" style="-fx-text-fill: #2563eb; -fx-font-weight: 800;" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+        </GridPane>
+    </VBox>
+
+    <!-- Main Wizard Tabs: Step 1 (Travelers & Coupon), Step 2 (Simulated Payment), Step 3 (E-Ticket) -->
+    <TabPane fx:id="wizardTabPane" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+
+        <!-- ============================================== -->
+        <!-- STEP 1: TRAVELER REGISTRATION & COUPON SUMMARY -->
+        <!-- ============================================== -->
+        <Tab fx:id="tabStep1" text="  1. Passengers &amp; Offers  ">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="12" right="6" bottom="6" left="6"/>
+                </padding>
+
+                <!-- Passenger Count & Date Selector -->
+                <HBox spacing="14" alignment="CENTER_LEFT" styleClass="card">
+                    <Label text="Number of Passenger Seats:" styleClass="field-label"/>
+                    <Spinner fx:id="passengerCountSpinner" prefWidth="90"/>
+                    <Label fx:id="availableSeatsNotice" text="(120 seats available)" style="-fx-text-fill: #16a34a; -fx-font-weight: bold; -fx-font-size: 12px;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Travel Date:" styleClass="field-label"/>
+                    <DatePicker fx:id="travelDatePicker" prefWidth="160"/>
+                </HBox>
+
+                <!-- Scrollable Passenger Form Fields -->
+                <VBox spacing="6" VBox.vgrow="ALWAYS">
+                    <Label text="Passenger Credentials" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+                    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                        <VBox fx:id="passengersContainer" spacing="10" style="-fx-padding: 4;">
+                            <!-- Dynamically generated passenger cards inserted here -->
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+
+                <!-- Coupon Input Bar -->
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card" style="-fx-padding: 10 16;">
+                    <Label text="Promo Coupon:" styleClass="field-label"/>
+                    <TextField fx:id="couponCodeField" promptText="e.g. WELCOME10, FLY500" prefWidth="170"/>
+                    <Button text="Apply Coupon" onAction="#handleApplyCoupon" styleClass="btn-secondary"/>
+                    <Button text="Remove" onAction="#handleRemoveCoupon" styleClass="btn-secondary"/>
+                    <Label fx:id="couponNoticeLabel" text="Use WELCOME10 for 10% off" style="-fx-font-size: 11px; -fx-text-fill: #2563eb; -fx-font-weight: 600;"/>
+                </HBox>
+
+                <!-- Live Fare Breakdown & Proceed Button -->
+                <HBox spacing="16" alignment="CENTER_RIGHT" styleClass="card">
+                    <VBox spacing="2">
+                        <HBox spacing="14">
+                            <Label text="Subtotal:" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                            <Label fx:id="subtotalLabel" text="₹0.00" style="-fx-font-weight: bold;"/>
+                            <Label text="Coupon Discount:" style="-fx-font-size: 11px; -fx-text-fill: #16a34a;"/>
+                            <Label fx:id="discountLabel" text="-₹0.00" style="-fx-font-weight: bold; -fx-text-fill: #16a34a;"/>
+                            <Label text="Taxes &amp; Fees:" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                            <Label fx:id="taxesLabel" text="₹0.00" style="-fx-font-weight: bold;"/>
+                        </HBox>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Final Payable Amount:" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #0f172a;"/>
+                            <Label fx:id="totalFareLabel" text="₹0.00" styleClass="fare-amount"/>
+                        </HBox>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+                    <Button text="Proceed to Payment ➔" onAction="#handleProceedToPayment" styleClass="btn-primary" style="-fx-font-size: 14px; -fx-padding: 10 20;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- STEP 2: SIMULATED PAYMENT GATEWAY MODAL        -->
+        <!-- ============================================== -->
+        <Tab fx:id="tabStep2" text="  2. Simulated Payment  " disable="true">
+            <VBox spacing="14">
+                <padding>
+                    <Insets top="14" right="8" bottom="8" left="8"/>
+                </padding>
+
+                <!-- DEMO DISCLAIMER BANNER -->
+                <HBox spacing="10" alignment="CENTER" style="-fx-background-color: #fef3c7; -fx-border-color: #f59e0b; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 10 16;">
+                    <Label text="⚠" style="-fx-font-size: 18px; -fx-text-fill: #d97706;"/>
+                    <Label text="DEMO PAYMENT – NO REAL MONEY WILL BE CHARGED"
+                           style="-fx-font-weight: 800; -fx-font-size: 13px; -fx-text-fill: #92400e;"/>
+                </HBox>
+
+                <!-- Payment Methods Tabs -->
+                <TabPane fx:id="paymentMethodTabs" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+
+                    <!-- UPI TAB -->
+                    <Tab text="  UPI / QR Code  ">
+                        <VBox spacing="14" styleClass="card">
+                            <Label text="Pay via UPI (GPay, PhonePe, Paytm, BHIM)" styleClass="card-header"/>
+                            <VBox spacing="4">
+                                <Label text="Enter Virtual Payment Address (UPI ID):" styleClass="field-label"/>
+                                <TextField fx:id="upiIdField" promptText="e.g. yourname@okhdfcbank" maxWidth="350"/>
+                                <Label text="Example demo handles: john@upi, alice@okaxis" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                            </VBox>
+                        </VBox>
+                    </Tab>
+
+                    <!-- CREDIT / DEBIT CARD TAB -->
+                    <Tab text="  Credit / Debit Card  ">
+                        <VBox spacing="12" styleClass="card">
+                            <Label text="Card Payment Simulation" styleClass="card-header"/>
+                            <VBox spacing="4">
+                                <Label text="Cardholder Name:" styleClass="field-label"/>
+                                <TextField fx:id="cardHolderField" promptText="e.g. John Doe" maxWidth="350"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="Card Number (Fake demo digits):" styleClass="field-label"/>
+                                <TextField fx:id="cardNumberField" promptText="4111 1111 1111 1111" maxWidth="350"/>
+                            </VBox>
+                            <HBox spacing="14">
+                                <VBox spacing="4">
+                                    <Label text="Expiry (MM/YY):" styleClass="field-label"/>
+                                    <TextField fx:id="cardExpiryField" promptText="12/28" prefWidth="100"/>
+                                </VBox>
+                                <VBox spacing="4">
+                                    <Label text="CVV:" styleClass="field-label"/>
+                                    <PasswordField fx:id="cardCvvField" promptText="123" prefWidth="80"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </Tab>
+
+                    <!-- NET BANKING TAB -->
+                    <Tab text="  Net Banking  ">
+                        <VBox spacing="14" styleClass="card">
+                            <Label text="Select Your Bank" styleClass="card-header"/>
+                            <ComboBox fx:id="netBankingCombo" prefWidth="300" promptText="Select bank"/>
+                            <Label text="Simulated instant authorization via core banking gateway." style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+                        </VBox>
+                    </Tab>
+
+                    <!-- WALLET TAB -->
+                    <Tab text="  Mobile Wallet  ">
+                        <VBox spacing="14" styleClass="card">
+                            <Label text="Digital Wallet" styleClass="card-header"/>
+                            <ComboBox fx:id="walletCombo" prefWidth="300" promptText="Select wallet provider"/>
+                            <TextField fx:id="walletMobileField" promptText="10-digit registered mobile" maxWidth="300"/>
+                        </VBox>
+                    </Tab>
+                </TabPane>
+
+                <!-- Payment Action Footer -->
+                <HBox spacing="16" alignment="CENTER_RIGHT" styleClass="card">
+                    <Label fx:id="paymentAmountDisplayLabel" text="Total: ₹0.00" styleClass="fare-amount"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="← Back to Details" onAction="#handleBackToDetails" styleClass="btn-secondary"/>
+                    <Button fx:id="payButton" text="Pay &amp; Confirm Reservation 🔒" onAction="#handleExecutePayment" styleClass="btn-success"
+                            style="-fx-font-size: 14px; -fx-padding: 10 24;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- STEP 3: BOOKING CONFIRMATION & E-TICKET        -->
+        <!-- ============================================== -->
+        <Tab fx:id="tabStep3" text="  3. E-Ticket Confirmation  " disable="true">
+            <VBox spacing="14" alignment="CENTER">
+                <padding>
+                    <Insets top="16" right="16" bottom="16" left="16"/>
+                </padding>
+
+                <!-- Success Header -->
+                <VBox alignment="CENTER" spacing="4">
+                    <Label text="✔ Booking Confirmed!" style="-fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #15803d;"/>
+                    <Label text="Your reservation and seat inventory have been committed to the database." style="-fx-font-size: 13px; -fx-text-fill: #64748b;"/>
+                </VBox>
+
+                <!-- Printable Boarding Pass Card -->
+                <VBox fx:id="ticketCard" styleClass="card" spacing="12" maxWidth="640">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="✈ SKYBOOK AIRLINES" styleClass="brand-title" style="-fx-text-fill: #0f172a;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="ticketPnrLabel" text="PNR: SW8492" styleClass="pnr-highlight"/>
+                    </HBox>
+                    <Separator/>
+
+                    <GridPane hgap="16" vgap="8">
+                        <Label text="Flight Number:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="ticketFlightNoLabel" text="AI-101" style="-fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Aircraft Model:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label fx:id="ticketAircraftLabel" text="Airbus A350" style="-fx-font-weight: bold; -fx-text-fill: #2563eb;" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="Route:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="ticketRouteLabel" text="DEL -> LHR" style="-fx-font-weight: bold;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Travel Date:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <Label fx:id="ticketTravelDateLabel" text="10 Nov 2026" style="-fx-font-weight: bold;" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                        <Label text="Payment Status:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <Label text="PAID (Simulated Gateway)" styleClass="badge-confirmed" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                        <Label text="Total Paid:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                        <Label fx:id="ticketTotalPaidLabel" text="₹15,500.00" style="-fx-font-weight: 800; -fx-text-fill: #15803d;" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+                    </GridPane>
+
+                    <Separator/>
+                    <Label text="Passenger Roster &amp; Assigned Seats:" styleClass="field-label"/>
+                    <TextArea fx:id="ticketPassengersArea" prefRowCount="4" editable="false" wrapText="true"
+                              style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;"/>
+                </VBox>
+
+                <HBox spacing="14" alignment="CENTER">
+                    <Button text="🖨 Print / Save Boarding Pass" onAction="#handlePrintBoardingPass" styleClass="btn-primary" style="-fx-padding: 8 20;"/>
+                    <Button text="Close &amp; View in My Bookings" onAction="#handleCloseSuccess" styleClass="btn-success" style="-fx-padding: 8 20;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+    </TabPane>
+</VBox>

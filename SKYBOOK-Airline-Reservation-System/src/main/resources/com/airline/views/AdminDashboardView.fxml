@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.airline.controller.AdminDashboardController"
+      prefWidth="1260" prefHeight="820" spacing="0" style="-fx-background-color: #f8fafc;">
+
+    <!-- Top Navigation Bar -->
+    <HBox styleClass="navbar" alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="1">
+            <Label text="✈ SKYBOOK Airlines" styleClass="brand-title"/>
+            <Label text="Enterprise Administration &amp; Operations Portal (Version 2.0)" styleClass="brand-subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label text="✈ OPS CONTROL CENTER" styleClass="aviation-status-pill"/>
+        <Label fx:id="adminGreetingLabel" text="Administrator" styleClass="user-badge" style="-fx-background-color: rgba(239, 68, 68, 0.25); -fx-text-fill: #fecaca;"/>
+        <Button text="Sign Out" onAction="#handleLogout" styleClass="btn-logout"/>
+    </HBox>
+
+    <!-- Main Content TabPane -->
+    <TabPane fx:id="adminTabPane" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: Flight Management & Scheduling (CRUD)   -->
+        <!-- ============================================== -->
+        <Tab text="  Flight Schedules &amp; Fleet  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <!-- Actions Header -->
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="flightsCountLabel" text="Flight Schedules Catalog" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="➕ New Flight" onAction="#handleNewFlight" styleClass="btn-primary"/>
+                    <Button fx:id="editFlightButton" text="✎ Edit Selected" onAction="#handleEditSelectedFlight" styleClass="btn-secondary" disable="true"/>
+                    <Button fx:id="deleteFlightButton" text="🗑 Delete Flight" onAction="#handleDeleteSelectedFlight" styleClass="btn-danger" disable="true"/>
+                    <Button text="↻ Refresh" onAction="#loadFlights" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Flights Table -->
+                <TableView fx:id="flightsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="ID" prefWidth="45"/>
+                        <TableColumn fx:id="colFlightNumber" text="Flight No" prefWidth="85"/>
+                        <TableColumn fx:id="colAirline" text="Airline" prefWidth="105"/>
+                        <TableColumn fx:id="colAircraftModel" text="Aircraft Model" prefWidth="125"/>
+                        <TableColumn fx:id="colSource" text="Source" prefWidth="95"/>
+                        <TableColumn fx:id="colDestination" text="Destination" prefWidth="95"/>
+                        <TableColumn fx:id="colDeparture" text="Departure Time" prefWidth="150"/>
+                        <TableColumn fx:id="colArrival" text="Arrival Time" prefWidth="150"/>
+                        <TableColumn fx:id="colPrice" text="Fare (₹)" prefWidth="90"/>
+                        <TableColumn fx:id="colTotalSeats" text="Total" prefWidth="60"/>
+                        <TableColumn fx:id="colAvailableSeats" text="Available" prefWidth="70"/>
+                        <TableColumn fx:id="colStatus" text="Status" prefWidth="95"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <!-- Flight Editor Form Card -->
+                <VBox styleClass="card" spacing="8">
+                    <Label fx:id="formTitleLabel" text="Add / Edit Flight Details" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+                    <GridPane hgap="10" vgap="6">
+                        <Label text="Flight Number:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="flightNumberField" promptText="e.g. AI-501" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Airline:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <TextField fx:id="airlineField" promptText="e.g. Air India" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="Aircraft Model:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="aircraftModelComboBox" promptText="Select Aircraft Model" prefWidth="180" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+
+                        <Label text="Source Airport:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="sourceAirportComboBox" promptText="Select Source Airport" prefWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Destination Airport:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="destAirportComboBox" promptText="Select Destination Airport" prefWidth="180" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                        <Label text="Total Seats:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                        <TextField fx:id="totalSeatsField" promptText="e.g. 180" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+
+                        <Label text="Departure Time:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <HBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <DatePicker fx:id="departureDatePicker" prefWidth="115"/>
+                            <TextField fx:id="departureTimeField" promptText="HH:mm" prefWidth="60"/>
+                        </HBox>
+
+                        <Label text="Arrival Time:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                        <HBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="2">
+                            <DatePicker fx:id="arrivalDatePicker" prefWidth="115"/>
+                            <TextField fx:id="arrivalTimeField" promptText="HH:mm" prefWidth="60"/>
+                        </HBox>
+
+                        <Label text="Fare / Seat (₹):" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="2"/>
+                        <HBox spacing="6" GridPane.columnIndex="5" GridPane.rowIndex="2" alignment="CENTER_LEFT">
+                            <TextField fx:id="priceField" promptText="e.g. 4500.00" prefWidth="95"/>
+                            <ComboBox fx:id="statusComboBox" prefWidth="95"/>
+                        </HBox>
+                    </GridPane>
+
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Reset / Clear Form" onAction="#handleClearForm" styleClass="btn-secondary"/>
+                        <Button fx:id="saveFlightButton" text="Save Flight Schedule" onAction="#handleSaveFlight" styleClass="btn-success"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: Aircraft Models Fleet Management        -->
+        <!-- ============================================== -->
+        <Tab text="  Aircraft Fleet Catalog  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Commercial Aircraft Fleet (Airbus &amp; Boeing Catalog)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="↻ Refresh Models" onAction="#loadAircraftModels" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Aircraft Models Table -->
+                <TableView fx:id="aircraftModelsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colAmId" text="ID" prefWidth="45"/>
+                        <TableColumn fx:id="colAmModelName" text="Aircraft Model Name" prefWidth="180"/>
+                        <TableColumn fx:id="colAmManufacturer" text="Manufacturer" prefWidth="120"/>
+                        <TableColumn fx:id="colAmCapacity" text="Default Capacity" prefWidth="110"/>
+                        <TableColumn fx:id="colAmConfig" text="Seating Config" prefWidth="140"/>
+                        <TableColumn fx:id="colAmRange" text="Range (km)" prefWidth="110"/>
+                        <TableColumn fx:id="colAmStatus" text="Active Status" prefWidth="100"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <!-- Add Aircraft Model Form Card -->
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Register New Aircraft Model to Fleet" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+                    <GridPane hgap="10" vgap="6">
+                        <Label text="Model Name:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="amModelNameField" promptText="e.g. Airbus A350-1000" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Manufacturer:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="amManufacturerCombo" prefWidth="160" promptText="Select" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="Default Capacity:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                        <TextField fx:id="amCapacityField" promptText="e.g. 350" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+
+                        <Label text="Seating Config:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="amConfigField" promptText="e.g. 3-3-3 Widebody" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Flight Range (km):" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <TextField fx:id="amRangeField" promptText="e.g. 15000" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                        <Label text="Status:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                        <CheckBox fx:id="amActiveCheckBox" text="Active in Fleet" selected="true" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+                    </GridPane>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Clear" onAction="#handleClearAircraftModelForm" styleClass="btn-secondary"/>
+                        <Button text="Save Aircraft Model" onAction="#handleSaveAircraftModel" styleClass="btn-success"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: Airports & IATA Codes Management        -->
+        <!-- ============================================== -->
+        <Tab text="  Airports &amp; IATA Hubs  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Airport Master Registry &amp; Official IATA 3-Letter Codes" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="↻ Refresh Airports" onAction="#loadAirports" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Airports Table -->
+                <TableView fx:id="airportsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colApId" text="ID" prefWidth="45"/>
+                        <TableColumn fx:id="colApCode" text="IATA Code" prefWidth="90"/>
+                        <TableColumn fx:id="colApName" text="Airport Name" prefWidth="220"/>
+                        <TableColumn fx:id="colApCity" text="City" prefWidth="130"/>
+                        <TableColumn fx:id="colApCountry" text="Country" prefWidth="120"/>
+                        <TableColumn fx:id="colApTerminals" text="Terminals" prefWidth="140"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <!-- Add Airport Form Card -->
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Add New Airport Hub" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+                    <GridPane hgap="10" vgap="6">
+                        <Label text="IATA Code (3 Letters):" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="apCodeField" promptText="e.g. HYD" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Airport Name:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <TextField fx:id="apNameField" promptText="e.g. Rajiv Gandhi International Airport" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="City:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                        <TextField fx:id="apCityField" promptText="e.g. Hyderabad" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+
+                        <Label text="Country:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="apCountryField" promptText="e.g. India" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Terminal Info:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <TextField fx:id="apTerminalField" promptText="e.g. Terminal 1, Terminal 2" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    </GridPane>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Clear" onAction="#handleClearAirportForm" styleClass="btn-secondary"/>
+                        <Button text="Save Airport" onAction="#handleSaveAirport" styleClass="btn-success"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 4: All Bookings History & PNR Lookup       -->
+        <!-- ============================================== -->
+        <Tab text="  All Reservations &amp; Manifest  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <!-- Search Header -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <Label text="Search Reservations:" styleClass="field-label"/>
+                    <TextField fx:id="adminPnrFilterField" promptText="Search by PNR or Customer Name..." prefWidth="280"/>
+                    <Button text="Filter / Search" onAction="#handleFilterBookings" styleClass="btn-primary"/>
+                    <Button text="Reset Filter" onAction="#loadAllBookings" styleClass="btn-secondary"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="adminViewPassengersButton" text="View Passengers" onAction="#handleAdminViewPassengers"
+                            styleClass="btn-secondary" disable="true"/>
+                    <Button fx:id="adminCancelBookingButton" text="Cancel Booking (Tiered Policy)" onAction="#handleAdminCancelBooking"
+                            styleClass="btn-danger" disable="true"/>
+                </HBox>
+
+                <!-- Bookings Table -->
+                <TableView fx:id="allBookingsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colAdminPnr" text="PNR" prefWidth="85"/>
+                        <TableColumn fx:id="colCustomerName" text="Customer" prefWidth="120"/>
+                        <TableColumn fx:id="colCustomerEmail" text="Email" prefWidth="130"/>
+                        <TableColumn fx:id="colAdminFlightNo" text="Flight No" prefWidth="85"/>
+                        <TableColumn fx:id="colAdminAircraft" text="Aircraft" prefWidth="110"/>
+                        <TableColumn fx:id="colAdminAirline" text="Airline" prefWidth="100"/>
+                        <TableColumn fx:id="colAdminRoute" text="Route" prefWidth="130"/>
+                        <TableColumn fx:id="colAdminTravelDate" text="Travel Date" prefWidth="95"/>
+                        <TableColumn fx:id="colAdminSeats" text="Seats" prefWidth="55"/>
+                        <TableColumn fx:id="colAdminTotalAmount" text="Fare Paid (₹)" prefWidth="100"/>
+                        <TableColumn fx:id="colAdminStatus" text="Status" prefWidth="95"/>
+                        <TableColumn fx:id="colAdminBookingDate" text="Booking Date" prefWidth="135"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 5: Cancellations Audit & Rescheduling      -->
+        <!-- ============================================== -->
+        <Tab text="  Cancellations &amp; Rescheduling  ">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <!-- Section 1: Cancellations Audit Table -->
+                <VBox spacing="6" VBox.vgrow="ALWAYS" styleClass="card">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Booking Cancellations &amp; Tiered Refund Audit" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e3a8a;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="↻ Refresh Cancellations" onAction="#loadCancellationsAudit" styleClass="btn-secondary"/>
+                    </HBox>
+                    <TableView fx:id="cancellationsTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colCanId" text="ID" prefWidth="45"/>
+                            <TableColumn fx:id="colCanPnr" text="PNR" prefWidth="85"/>
+                            <TableColumn fx:id="colCanOrigAmount" text="Original Fare (₹)" prefWidth="120"/>
+                            <TableColumn fx:id="colCanPenalty" text="Cancellation Fee (₹)" prefWidth="130"/>
+                            <TableColumn fx:id="colCanRefund" text="Refund Amount (₹)" prefWidth="130"/>
+                            <TableColumn fx:id="colCanTier" text="Policy Penalty %" prefWidth="110"/>
+                            <TableColumn fx:id="colCanDate" text="Cancellation Date" prefWidth="150"/>
+                            <TableColumn fx:id="colCanReason" text="Cancellation Reason" prefWidth="200"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+
+                <!-- Section 2: Rescheduling History Table -->
+                <VBox spacing="6" VBox.vgrow="ALWAYS" styleClass="card">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Flight Rescheduling Audit Log" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e3a8a;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="↻ Refresh Rescheduling" onAction="#loadReschedulingHistory" styleClass="btn-secondary"/>
+                    </HBox>
+                    <TableView fx:id="reschedTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colResId" text="ID" prefWidth="45"/>
+                            <TableColumn fx:id="colResPnr" text="PNR" prefWidth="85"/>
+                            <TableColumn fx:id="colResOldFlight" text="Old Flight ID" prefWidth="100"/>
+                            <TableColumn fx:id="colResNewFlight" text="New Flight ID" prefWidth="100"/>
+                            <TableColumn fx:id="colResOldFare" text="Old Fare (₹)" prefWidth="110"/>
+                            <TableColumn fx:id="colResNewFare" text="New Fare (₹)" prefWidth="110"/>
+                            <TableColumn fx:id="colResDiff" text="Fare Diff (₹)" prefWidth="110"/>
+                            <TableColumn fx:id="colResStatus" text="Status" prefWidth="110"/>
+                            <TableColumn fx:id="colResDate" text="Rescheduled On" prefWidth="150"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 6: Promotional Coupons & Discounts        -->
+        <!-- ============================================== -->
+        <Tab text="  Promotional Coupons  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Discount Coupons &amp; Promotional Campaigns" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="↻ Refresh Coupons" onAction="#loadCoupons" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Coupons Table -->
+                <TableView fx:id="couponsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCpnCode" text="Coupon Code" prefWidth="110"/>
+                        <TableColumn fx:id="colCpnDesc" text="Description" prefWidth="180"/>
+                        <TableColumn fx:id="colCpnType" text="Type" prefWidth="100"/>
+                        <TableColumn fx:id="colCpnVal" text="Discount Value" prefWidth="105"/>
+                        <TableColumn fx:id="colCpnMax" text="Max Cap (₹)" prefWidth="95"/>
+                        <TableColumn fx:id="colCpnMinSpend" text="Min Spend (₹)" prefWidth="95"/>
+                        <TableColumn fx:id="colCpnValidUntil" text="Valid Until" prefWidth="100"/>
+                        <TableColumn fx:id="colCpnUsed" text="Used / Limit" prefWidth="95"/>
+                        <TableColumn fx:id="colCpnStatus" text="Status" prefWidth="85"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+
+                <!-- Add Coupon Form Card -->
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Create New Promotional Coupon" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;"/>
+                    <GridPane hgap="10" vgap="6">
+                        <Label text="Coupon Code:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="cpnCodeField" promptText="e.g. SKYFEST20" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Description:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <TextField fx:id="cpnDescField" promptText="e.g. Holiday Season 20% discount" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="Discount Type:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="cpnTypeCombo" prefWidth="140" promptText="Select" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+
+                        <Label text="Discount Value:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="cpnValField" promptText="e.g. 20 (for 20%) or 500" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Max Discount (₹):" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <TextField fx:id="cpnMaxField" promptText="e.g. 2000.00" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+                        <Label text="Min Spend (₹):" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                        <TextField fx:id="cpnMinSpendField" promptText="e.g. 3000.00" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+
+                        <Label text="Valid From:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <DatePicker fx:id="cpnValidFromPicker" prefWidth="140" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                        <Label text="Valid Until:" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                        <DatePicker fx:id="cpnValidUntilPicker" prefWidth="140" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+
+                        <Label text="Usage Limit:" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="2"/>
+                        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.columnIndex="5" GridPane.rowIndex="2">
+                            <TextField fx:id="cpnUsageLimitField" promptText="100" prefWidth="70"/>
+                            <CheckBox fx:id="cpnActiveCheckBox" text="Active" selected="true"/>
+                        </HBox>
+                    </GridPane>
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Clear" onAction="#handleClearCouponForm" styleClass="btn-secondary"/>
+                        <Button text="Save Coupon" onAction="#handleSaveCoupon" styleClass="btn-success"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 7: Simulated Payments Audit Log            -->
+        <!-- ============================================== -->
+        <Tab text="  Simulated Payments Audit  ">
+            <VBox spacing="10">
+                <padding>
+                    <Insets top="12" right="16" bottom="12" left="16"/>
+                </padding>
+
+                <!-- DEMO DISCLAIMER BANNER -->
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #fef3c7; -fx-border-color: #f59e0b; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 8 16;">
+                    <Label text="⚠" style="-fx-font-size: 16px; -fx-text-fill: #d97706;"/>
+                    <Label text="DEMO PAYMENT – NO REAL MONEY WILL BE CHARGED"
+                           style="-fx-font-weight: 800; -fx-font-size: 12px; -fx-text-fill: #92400e;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="↻ Refresh Payments" onAction="#loadPaymentsAudit" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Payments Table -->
+                <TableView fx:id="paymentsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colPayId" text="Payment ID" prefWidth="80"/>
+                        <TableColumn fx:id="colPayBookingId" text="Booking ID" prefWidth="85"/>
+                        <TableColumn fx:id="colPayTxRef" text="Transaction Reference" prefWidth="160"/>
+                        <TableColumn fx:id="colPayMethod" text="Payment Method" prefWidth="130"/>
+                        <TableColumn fx:id="colPayAmount" text="Amount (₹)" prefWidth="110"/>
+                        <TableColumn fx:id="colPayStatus" text="Status" prefWidth="100"/>
+                        <TableColumn fx:id="colPayDate" text="Payment Date" prefWidth="150"/>
+                        <TableColumn fx:id="colPayNotes" text="Gateway Audit Notes" prefWidth="250"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ============================================== -->
+        <!-- TAB 8: Revenue & Operational Reports           -->
+        <!-- ============================================== -->
+        <Tab text="  Revenue &amp; Performance Reports  ">
+            <VBox spacing="16">
+                <padding>
+                    <Insets top="16" right="20" bottom="16" left="20"/>
+                </padding>
+
+                <!-- KPI Metric Cards -->
+                <HBox spacing="14" alignment="CENTER">
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                        <Label text="Total System Revenue" styleClass="stat-label"/>
+                        <Label fx:id="statTotalRevenueLabel" text="₹0.00" styleClass="stat-value" style="-fx-text-fill: #16a34a;"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                        <Label text="Total Bookings" styleClass="stat-label"/>
+                        <Label fx:id="statTotalBookingsLabel" text="0" styleClass="stat-value"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                        <Label text="Confirmed Bookings" styleClass="stat-label"/>
+                        <Label fx:id="statConfirmedBookingsLabel" text="0" styleClass="stat-value" style="-fx-text-fill: #2563eb;"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                        <Label text="Cancelled Bookings" styleClass="stat-label"/>
+                        <Label fx:id="statCancelledBookingsLabel" text="0" styleClass="stat-value" style="-fx-text-fill: #dc2626;"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                        <Label text="Total Passengers" styleClass="stat-label"/>
+                        <Label fx:id="statTotalPassengersLabel" text="0" styleClass="stat-value"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Flight-wise Revenue Breakdown Table -->
+                <VBox spacing="8" VBox.vgrow="ALWAYS" styleClass="card">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Flight-Wise Revenue &amp; Seat Occupancy Breakdown" style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="↻ Refresh Analytics" onAction="#loadRevenueReport" styleClass="btn-secondary"/>
+                    </HBox>
+
+                    <TableView fx:id="revenueBreakdownTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colRepFlightNo" text="Flight No" prefWidth="110"/>
+                            <TableColumn fx:id="colRepAirline" text="Airline" prefWidth="140"/>
+                            <TableColumn fx:id="colRepRoute" text="Route" prefWidth="180"/>
+                            <TableColumn fx:id="colRepBookings" text="Reservations" prefWidth="120"/>
+                            <TableColumn fx:id="colRepPassengers" text="Passengers Booked" prefWidth="140"/>
+                            <TableColumn fx:id="colRepRevenue" text="Revenue Generated (₹)" prefWidth="160"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>

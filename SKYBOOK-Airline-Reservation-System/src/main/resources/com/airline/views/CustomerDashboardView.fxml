@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.airline.controller.CustomerDashboardController"
+      prefWidth="1160" prefHeight="780" spacing="0" style="-fx-background-color: #f8fafc;">
+
+    <!-- TOP NAVIGATION BAR -->
+    <HBox styleClass="navbar" alignment="CENTER_LEFT" spacing="16">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label fx:id="navPlaneIcon" text="✈" style="-fx-font-size: 24px; -fx-text-fill: #38bdf8;"/>
+            <VBox spacing="1">
+                <Label text="SKYBOOK" styleClass="brand-title"/>
+                <Label text="Customer Reservation &amp; Travel Portal" styleClass="brand-subtitle"/>
+            </VBox>
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Label text="✈ LIVE FLIGHT NETWORK" styleClass="aviation-status-pill"/>
+        <Label fx:id="userGreetingLabel" text="👤 Passenger" styleClass="user-badge"/>
+        <Button text="Sign Out" onAction="#handleLogout" styleClass="btn-logout"/>
+    </HBox>
+
+    <!-- MAIN TAB NAVIGATION -->
+    <TabPane fx:id="customerTabPane" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: BOOK FLIGHTS (SEARCH & FLIGHT CARDS)-->
+        <!-- ========================================== -->
+        <Tab text="   Book Flights   ">
+            <VBox spacing="16">
+                <padding>
+                    <Insets top="16" right="20" bottom="16" left="20"/>
+                </padding>
+
+                <!-- Search Panel Bar -->
+                <VBox styleClass="search-bar-container" spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="14">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="From (Origin City or IATA Code):" styleClass="field-label"/>
+                            <ComboBox fx:id="sourceComboBox" promptText="e.g. DEL, Delhi, HYD" maxWidth="Infinity" editable="true"/>
+                        </VBox>
+
+                        <VBox alignment="BOTTOM_CENTER" style="-fx-padding: 18 0 0 0;">
+                            <Button fx:id="swapAirportsButton" text="⇄" onAction="#handleSwapAirports" styleClass="btn-swap">
+                                <tooltip>
+                                    <Tooltip text="Swap Origin &amp; Destination"/>
+                                </tooltip>
+                            </Button>
+                        </VBox>
+
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="To (Destination City or IATA Code):" styleClass="field-label"/>
+                            <ComboBox fx:id="destinationComboBox" promptText="e.g. BOM, Mumbai, LHR" maxWidth="Infinity" editable="true"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Travel Date:" styleClass="field-label"/>
+                            <DatePicker fx:id="searchDatePicker" promptText="Select travel date" prefWidth="160"/>
+                        </VBox>
+
+                        <Button text="Search Flights 🔍" onAction="#handleSearchFlights" styleClass="btn-primary" style="-fx-padding: 9 20;"/>
+                        <Button text="Clear" onAction="#handleResetFilters" styleClass="btn-secondary" style="-fx-padding: 9 14;"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Split Content: Filter Sidebar on Left, Flight Cards on Right -->
+                <HBox spacing="18" VBox.vgrow="ALWAYS">
+
+                    <!-- FILTER SIDEBAR -->
+                    <VBox styleClass="filter-sidebar" spacing="14">
+                        <Label text="Filter Flight Results" style="-fx-font-size: 14px; -fx-font-weight: 800; -fx-text-fill: #0f172a;"/>
+                        <Separator/>
+
+                        <!-- Manufacturer Filter -->
+                        <VBox spacing="4">
+                            <Label text="Aircraft Manufacturer" styleClass="filter-section-title"/>
+                            <ComboBox fx:id="filterManufacturerCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <!-- Airline Filter -->
+                        <VBox spacing="4">
+                            <Label text="Preferred Airline" styleClass="filter-section-title"/>
+                            <ComboBox fx:id="filterAirlineCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <!-- Departure Time Slot Filter -->
+                        <VBox spacing="4">
+                            <Label text="Departure Time Slot" styleClass="filter-section-title"/>
+                            <ComboBox fx:id="filterTimeSlotCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <!-- Max Price Filter -->
+                        <VBox spacing="4">
+                            <Label text="Max Fare per Seat (₹)" styleClass="filter-section-title"/>
+                            <TextField fx:id="filterMaxPriceField" promptText="e.g. 10000"/>
+                        </VBox>
+
+                        <!-- Seats Available Checkbox -->
+                        <CheckBox fx:id="filterAvailableOnlyCheck" text="Hide Full Flights" style="-fx-font-size: 12px; -fx-text-fill: #334155;"/>
+
+                        <Region VBox.vgrow="ALWAYS"/>
+
+                        <Button text="Apply Filters" onAction="#handleSearchFlights" styleClass="btn-primary" maxWidth="Infinity"/>
+                        <Button text="Reset Filters" onAction="#handleResetFilters" styleClass="btn-secondary" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <!-- FLIGHT CARDS RESULTS STREAM -->
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <Label fx:id="resultsHeaderLabel" text="Available Flights" style="-fx-font-size: 15px; -fx-font-weight: 800; -fx-text-fill: #1e293b;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Sort By:" style="-fx-font-size: 12px; -fx-text-fill: #64748b; -fx-font-weight: 600;"/>
+                            <ComboBox fx:id="sortByComboBox" prefWidth="170" promptText="Sort By"/>
+                        </HBox>
+
+                        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                            <VBox fx:id="flightCardsContainer" spacing="12">
+                                <!-- Dynamically generated modern flight cards will be populated here -->
+                            </VBox>
+                        </ScrollPane>
+                    </VBox>
+
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: ALL SCHEDULED FLIGHTS (MASTER TABLE)-->
+        <!-- ========================================== -->
+        <Tab text="   All Scheduled Flights   ">
+            <VBox spacing="14">
+                <padding>
+                    <Insets top="16" right="20" bottom="16" left="20"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Comprehensive Scheduled Flights Catalog" style="-fx-font-size: 16px; -fx-font-weight: 800; -fx-text-fill: #0f172a;"/>
+                        <Label text="View all operating schedules, aircraft specifications, and seat inventory across routes" style="-fx-font-size: 12px; -fx-text-fill: #64748b;"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="↻ Refresh Catalog" onAction="#handleLoadScheduledFlights" styleClass="btn-secondary"/>
+                    <Button text="✈ Book Selected Row" onAction="#handleBookSelectedFromTable" styleClass="btn-success"/>
+                </HBox>
+
+                <TableView fx:id="allFlightsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colSchedFlightNo" text="Flight No" prefWidth="95"/>
+                        <TableColumn fx:id="colSchedAirline" text="Airline" prefWidth="120"/>
+                        <TableColumn fx:id="colSchedManufacturer" text="Manufacturer" prefWidth="105"/>
+                        <TableColumn fx:id="colSchedModel" text="Aircraft Model" prefWidth="135"/>
+                        <TableColumn fx:id="colSchedRoute" text="Route (IATA &amp; City)" prefWidth="180"/>
+                        <TableColumn fx:id="colSchedDeparture" text="Departure Time" prefWidth="150"/>
+                        <TableColumn fx:id="colSchedArrival" text="Arrival Time" prefWidth="150"/>
+                        <TableColumn fx:id="colSchedDuration" text="Duration" prefWidth="85"/>
+                        <TableColumn fx:id="colSchedAvailableSeats" text="Seats Left" prefWidth="85"/>
+                        <TableColumn fx:id="colSchedPrice" text="Base Fare (₹)" prefWidth="110"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: MY BOOKINGS, PNR LOOKUP & CANCELLATION -->
+        <!-- ========================================== -->
+        <Tab text="   My Bookings &amp; PNR Lookup   ">
+            <VBox spacing="14">
+                <padding>
+                    <Insets top="16" right="20" bottom="16" left="20"/>
+                </padding>
+
+                <!-- PNR Search Bar -->
+                <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+                    <Label text="Lookup PNR:" styleClass="field-label"/>
+                    <TextField fx:id="pnrSearchField" promptText="Enter 6-char PNR (e.g. SW8492)" prefWidth="240"/>
+                    <Button text="Search PNR" onAction="#handleLookupPNR" styleClass="btn-primary"/>
+                    <Button text="Show All My Bookings" onAction="#handleLoadUserBookings" styleClass="btn-secondary"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewPassengersButton" text="👥 Manifest" onAction="#handleViewPassengers" styleClass="btn-secondary" disable="true"/>
+                    <Button fx:id="printTicketButton" text="🖨 E-Ticket" onAction="#handlePrintTicket" styleClass="btn-secondary" disable="true"/>
+                    <Button fx:id="rescheduleButton" text="🗓 Reschedule" onAction="#handleReschedule" styleClass="btn-primary" disable="true"/>
+                    <Button fx:id="cancelBookingButton" text="✖ Cancel Booking" onAction="#handleCancelBooking" styleClass="btn-outline-danger" disable="true"/>
+                </HBox>
+
+                <VBox spacing="8" VBox.vgrow="ALWAYS">
+                    <Label fx:id="bookingsHeaderLabel" text="My Reservations" style="-fx-font-size: 15px; -fx-font-weight: 800; -fx-text-fill: #1e293b;"/>
+                    <TableView fx:id="bookingsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colPnr" text="PNR" prefWidth="95"/>
+                            <TableColumn fx:id="colBookedFlightNo" text="Flight No" prefWidth="90"/>
+                            <TableColumn fx:id="colBookedAirline" text="Airline" prefWidth="120"/>
+                            <TableColumn fx:id="colBookedAircraft" text="Fleet Type" prefWidth="140"/>
+                            <TableColumn fx:id="colBookedRoute" text="Route" prefWidth="150"/>
+                            <TableColumn fx:id="colTravelDate" text="Travel Date" prefWidth="105"/>
+                            <TableColumn fx:id="colTotalPassengers" text="Seats" prefWidth="65"/>
+                            <TableColumn fx:id="colTotalAmount" text="Fare Paid (₹)" prefWidth="110"/>
+                            <TableColumn fx:id="colBookingStatus" text="Status" prefWidth="105"/>
+                            <TableColumn fx:id="colBookingDate" text="Booked On" prefWidth="150"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: OFFERS & PROMOTIONAL COUPONS        -->
+        <!-- ========================================== -->
+        <Tab text="   Offers &amp; Coupons   ">
+            <VBox spacing="16">
+                <padding>
+                    <Insets top="20" right="24" bottom="20" left="24"/>
+                </padding>
+
+                <VBox styleClass="hero-banner" spacing="6">
+                    <Label text="Exclusive Travel Discounts &amp; Deals" styleClass="hero-title"/>
+                    <Label text="Apply promo codes during flight reservation to save instantly on your fare." styleClass="hero-subtitle"/>
+                </VBox>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                    <FlowPane fx:id="offersContainer" hgap="16" vgap="16">
+                        <!-- Populated dynamically with coupon cards -->
+                    </FlowPane>
+                </ScrollPane>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: MY PROFILE                          -->
+        <!-- ========================================== -->
+        <Tab text="   My Profile   ">
+            <VBox spacing="16">
+                <padding>
+                    <Insets top="20" right="24" bottom="20" left="24"/>
+                </padding>
+
+                <VBox styleClass="card" spacing="16" maxWidth="600">
+                    <Label text="Customer Profile &amp; Account Details" styleClass="card-header"/>
+                    <Separator/>
+
+                    <GridPane hgap="16" vgap="12">
+                        <Label text="Full Name:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="profileNameLabel" text="--" style="-fx-font-weight: bold; -fx-font-size: 14px;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Username:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="profileUsernameLabel" text="--" style="-fx-font-weight: 600;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Email Address:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <Label fx:id="profileEmailLabel" text="--" style="-fx-font-weight: 600;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                        <Label text="Contact Number:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <Label fx:id="profilePhoneLabel" text="--" style="-fx-font-weight: 600;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                        <Label text="Account Role:" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <Label fx:id="profileRoleLabel" text="CUSTOMER" styleClass="badge-confirmed" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    </GridPane>
+                </VBox>
+            </VBox>
+        </Tab>
+
+    </TabPane>
+</VBox>
