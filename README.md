@@ -1,4 +1,4 @@
-# ✈ SKYBOOK — Airline Reservation & Operations Management System
+# SKYBOOK — Airline Reservation & Operations Management System
 
 A desktop airline reservation and fleet operations application built with **Java 21**, **JavaFX 21**, **FXML**, **CSS**, **MySQL 8.0**, **JDBC**, **Maven**, and **JUnit 5**.
 
@@ -6,7 +6,7 @@ A desktop airline reservation and fleet operations application built with **Java
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 ### Customer Portal
 - **Authentication & Registration** — Salted PBKDF2-HMAC-SHA256 password hashing (with legacy SHA-256 auto-upgrade).
@@ -25,7 +25,7 @@ A desktop airline reservation and fleet operations application built with **Java
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -37,7 +37,7 @@ A desktop airline reservation and fleet operations application built with **Java
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Airline reservation system/
@@ -75,7 +75,7 @@ Airline reservation system/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Prerequisites
 - **Java JDK 21+** (`java -version`)
@@ -118,7 +118,7 @@ Or double-click `run.bat`.
 
 ---
 
-## 👤 Demo Accounts & Coupons
+## Demo Accounts & Coupons
 
 | Role | Username | Password |
 |---|---|---|
